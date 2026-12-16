@@ -3,12 +3,14 @@ using AppointmentManagementSystem.Backend.AppointmentApp.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+// Controller for managing appointments
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class AppointmentController(AppDbContext dbContext) : ControllerBase
     {
+        // Gets all appoinments in order of their start date and time
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AppointmentModel>>> GetAppointments()
         {
@@ -18,6 +20,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
                 .ToListAsync());
         }
 
+        // Gets appointments by their id
         [HttpGet("{id:int}")]
         public async Task<ActionResult<AppointmentModel>> GetAppointment(int id)
         {
@@ -28,6 +31,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
             return appointment is null ? NotFound() : Ok(appointment);
         }
 
+        // Creates appointment
         [HttpPost]
         public async Task<ActionResult<AppointmentModel>> CreateAppointment(AppointmentModel appointment)
         {
@@ -37,6 +41,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
                 return ValidationProblem(ModelState);
             }
 
+            // Gets appointment times (created and updated at)
             appointment.CreatedAt = DateTime.UtcNow;
             appointment.UpdatedAt = appointment.CreatedAt;
             dbContext.Appointments.Add(appointment);
@@ -45,6 +50,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
             return CreatedAtAction(nameof(GetAppointment), new { id = appointment.Id }, appointment);
         }
 
+        // Update appointment by id
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateAppointment(int id, AppointmentModel appointment)
         {
@@ -59,6 +65,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
                 return ValidationProblem(ModelState);
             }
 
+            // Return the existing appointment data if not null
             var existingAppointment = await dbContext.Appointments.FindAsync(id);
             if (existingAppointment is null)
             {
@@ -78,6 +85,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
             return NoContent();
         }
 
+        // Delete appointment by id
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAppointment(int id)
         {
