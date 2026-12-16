@@ -22,5 +22,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<AppointmentModel>()
             .Property(appointment => appointment.AppointmentStatus)
             .HasConversion<string>();
+
+        modelBuilder.Entity<AppointmentModel>()
+            .HasOne(appointment => appointment.CreatedBy)
+            .WithMany(user => user.CreatedAppointments)
+            .HasForeignKey(appointment => appointment.CreatedById)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<AppointmentModel>()
+            .HasOne(appointment => appointment.AssignedTo)
+            .WithMany(user => user.AssignedAppointments)
+            .HasForeignKey(appointment => appointment.AssignedToId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<NotificationModel>()
+            .HasOne(notification => notification.Recipient)
+            .WithMany(user => user.Notifications)
+            .HasForeignKey(notification => notification.RecipientId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

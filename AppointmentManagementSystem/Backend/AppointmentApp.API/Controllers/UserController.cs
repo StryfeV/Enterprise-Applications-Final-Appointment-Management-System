@@ -1,91 +1,88 @@
-﻿using AppointmentManagementSystem.Backend.AppointmentApp.API.Data;
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Models;
+using AppointmentManagementSystem.Backend.AppointmentApp.API.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
+namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
+
+[ApiController]
+[Route("api/users")]
+public class UserController(IUnitOfWork unitOfWork) : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class UserController(AppDbContext dbContext) : ControllerBase
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<UserModel>>> GetUsers(CancellationToken cancellationToken)
     {
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserModel>>> GetUsers()
+        return Ok(await unitOfWork.Users.GetAllAsync(cancellationToken));
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<UserModel>> GetUser(int id, CancellationToken cancellationToken)
+    {
+        var user = await unitOfWork.Users.GetByIdAsync(id, cancellationToken);
+        return user is null ? NotFound() : Ok(user);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<UserModel>> CreateUser(
+        UserModel user,
+        CancellationToken cancellationToken)
+    {
+        if (await unitOfWork.Users.ExistsByEmailOrUsernameAsync(
+            user.Email, user.Username, cancellationToken: cancellationToken))
         {
-            return Ok(await dbContext.Users
-                .AsNoTracking()
-                .OrderBy(user => user.Name)
-                .ToListAsync());
+            return Conflict("Email and username must be unique.");
         }
 
-        [HttpGet("{id:int}")]
-        public async Task<ActionResult<UserModel>> GetUser(int id)
-        {
-            var user = await dbContext.Users
-                .AsNoTracking()
-                .FirstOrDefaultAsync(item => item.Id == id);
+        user.CreatedAt = DateTime.UtcNow;
+        await unitOfWork.Users.AddAsync(user, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return user is null ? NotFound() : Ok(user);
+        return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateUser(
+        int id,
+        UserModel user,
+        CancellationToken cancellationToken)
+    {
+        if (id != user.Id)
+        {
+            return BadRequest("The route id must match the user id.");
         }
 
-        [HttpPost]
-        public async Task<ActionResult<UserModel>> CreateUser(UserModel user)
+        var existingUser = await unitOfWork.Users.GetByIdAsync(id, cancellationToken);
+        if (existingUser is null)
         {
-            if (await dbContext.Users.AnyAsync(item =>
-                item.Email == user.Email || item.Username == user.Username))
-            {
-                return Conflict("Email and username must be unique.");
-            }
-
-            user.CreatedAt = DateTime.UtcNow;
-            dbContext.Users.Add(user);
-            await dbContext.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+            return NotFound();
         }
 
-        [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateUser(int id, UserModel user)
+        if (await unitOfWork.Users.ExistsByEmailOrUsernameAsync(
+            user.Email, user.Username, id, cancellationToken))
         {
-            if (id != user.Id)
-            {
-                return BadRequest("The route id must match the user id.");
-            }
-
-            var existingUser = await dbContext.Users.FindAsync(id);
-            if (existingUser is null)
-            {
-                return NotFound();
-            }
-
-            if (await dbContext.Users.AnyAsync(item =>
-                item.Id != id && (item.Email == user.Email || item.Username == user.Username)))
-            {
-                return Conflict("Email and username must be unique.");
-            }
-
-            existingUser.Name = user.Name;
-            existingUser.Email = user.Email;
-            existingUser.Username = user.Username;
-            existingUser.PasswordHash = user.PasswordHash;
-            existingUser.Role = user.Role;
-
-            await dbContext.SaveChangesAsync();
-            return NoContent();
+            return Conflict("Email and username must be unique.");
         }
 
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> DeleteUser(int id)
-        {
-            var user = await dbContext.Users.FindAsync(id);
-            if (user is null)
-            {
-                return NotFound();
-            }
+        existingUser.Name = user.Name;
+        existingUser.Email = user.Email;
+        existingUser.Username = user.Username;
+        existingUser.PasswordHash = user.PasswordHash;
+        existingUser.Role = user.Role;
 
-            dbContext.Users.Remove(user);
-            await dbContext.SaveChangesAsync();
-            return NoContent();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
+    {
+        var user = await unitOfWork.Users.GetByIdAsync(id, cancellationToken);
+        if (user is null)
+        {
+            return NotFound();
         }
+
+        unitOfWork.Users.Delete(user);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return NoContent();
     }
 }

@@ -9,6 +9,8 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public int RecipientId { get; set; }
 
+        public UserModel Recipient { get; set; } = null!;
+
         [Required]
         [StringLength(500)]
         public required string Message { get; set; }

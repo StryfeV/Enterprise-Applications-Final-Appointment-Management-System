@@ -26,9 +26,13 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public int CreatedById { get; set; }
 
+        public UserModel CreatedBy { get; set; } = null!;
+
         // Foreign key to UserModel (AssignedToId)
         [Required]
         public int AssignedToId { get; set; }
+
+        public UserModel AssignedTo { get; set; } = null!;
 
         // Created at timestamp
         [Required]

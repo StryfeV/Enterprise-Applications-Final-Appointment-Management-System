@@ -30,5 +30,9 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         // Created at timestamp
         [Required]
         public DateTime CreatedAt { get; set; }
+
+        public ICollection<AppointmentModel> CreatedAppointments { get; set; } = [];
+        public ICollection<AppointmentModel> AssignedAppointments { get; set; } = [];
+        public ICollection<NotificationModel> Notifications { get; set; } = [];
     }
 }
