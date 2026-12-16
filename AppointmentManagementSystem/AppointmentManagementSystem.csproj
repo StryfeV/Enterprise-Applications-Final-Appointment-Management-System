@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="Frontend\AppointmentApp.Web\wwwroot\css\site.css" />
     <Content Include="Frontend\AppointmentApp.Web\wwwroot\favicon.ico" />
     <Content Include="Frontend\AppointmentApp.Web\wwwroot\js\site.js" />
@@ -74,7 +78,6 @@
 
   <ItemGroup>
     <Folder Include="Backend\AppointmentApp.API\Hubs\" />
-    <Folder Include="Backend\AppointmentApp.API\Data\" />
     <Folder Include="Backend\AppointmentApp.API\Services\" />
     <Folder Include="Backend\AppointmentApp.API\Repositories\" />
     <Folder Include="Frontend\AppointmentApp.Web\Controllers\" />

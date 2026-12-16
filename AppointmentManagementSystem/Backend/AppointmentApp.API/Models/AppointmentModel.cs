@@ -10,15 +10,17 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         // Title of the appointment
         [Required]
         [StringLength(50, ErrorMessage = "Title cannot be longer than 50 characters.")]
-        public string Title { get; set; }
+        public required string Title { get; set; }
 
         // Description of the appointment
         [Required]
         [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
-        public string Description { get; set; }
+        public required string Description { get; set; }
 
         // Enum status of the appointment (Scheduled, Completed, Cancelled)
         public enum Status { Scheduled, Completed, Cancelled }
+
+        public Status AppointmentStatus { get; set; }
 
         // Foreign key to UserModel (CreatedById)
         [Required]

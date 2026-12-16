@@ -8,16 +8,16 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
 
         [Required]
         [StringLength(50, ErrorMessage = "Title cannot be longer than 50 characters.")]
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         // Has to be unique 
         [Required]
         [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
-        public string Email { get; set; }
+        public required string Email { get; set; }
 
         [Required]
         [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
-        public string Username { get; set; }
+        public required string Username { get; set; }
 
         // Password hash
         [Required]
@@ -25,7 +25,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
 
         // Roles: Admin & User
         [Required]
-        public string Role { get; set; }
+        public required string Role { get; set; }
 
         // Created at timestamp
         [Required]

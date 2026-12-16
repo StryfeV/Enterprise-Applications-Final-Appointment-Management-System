@@ -1,0 +1,21 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
+{
+    public class NotificationModel
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public int RecipientId { get; set; }
+
+        [Required]
+        [StringLength(500)]
+        public required string Message { get; set; }
+
+        public bool IsRead { get; set; }
+
+        [Required]
+        public DateTime CreatedAt { get; set; }
+    }
+}
