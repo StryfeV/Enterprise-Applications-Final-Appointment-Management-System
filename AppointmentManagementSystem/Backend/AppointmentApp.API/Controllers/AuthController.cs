@@ -62,6 +62,10 @@ public class AuthController : ControllerBase
 
             // Hash password
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            var expiryDays = int.TryParse(
+                _configuration.GetSection("JwtSettings")["ExpiryDays"], out var days) ? days : 7;
+            var expiresAt = DateTime.UtcNow.AddDays(expiryDays);
+            var refreshToken = _jwtTokenService.GenerateRefreshToken();
 
             // Create new user
             var newUser = new UserModel
@@ -71,20 +75,17 @@ public class AuthController : ControllerBase
                 Username = request.Username,
                 PasswordHash = passwordHash,
                 Role = "User",
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                RefreshToken = refreshToken,
+                RefreshTokenExpiryTime = expiresAt
             };
 
             await _unitOfWork.Users.AddAsync(newUser, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            // Generate tokens
+            // Generate access token after Id is generated
             var accessToken = _jwtTokenService.GenerateAccessToken(
                 newUser.Id, newUser.Username, newUser.Email, newUser.Role);
-            var refreshToken = _jwtTokenService.GenerateRefreshToken();
-
-            var expiryDays = int.TryParse(
-                _configuration.GetSection("JwtSettings")["ExpiryDays"], out var days) ? days : 7;
-            var expiresAt = DateTime.UtcNow.AddDays(expiryDays);
 
             _logger.LogInformation("User {Username} registered successfully", newUser.Username);
 
@@ -148,6 +149,11 @@ public class AuthController : ControllerBase
                 _configuration.GetSection("JwtSettings")["ExpiryDays"], out var days) ? days : 7;
             var expiresAt = DateTime.UtcNow.AddDays(expiryDays);
 
+            user.RefreshToken = refreshToken;
+            user.RefreshTokenExpiryTime = expiresAt;
+            _unitOfWork.Users.Update(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
             _logger.LogInformation("User {Username} logged in successfully", user.Username);
 
             return Ok(new AuthResponse(
@@ -184,23 +190,10 @@ public class AuthController : ControllerBase
                 return BadRequest(new { message = "Refresh token is required." });
             }
 
-            var principal = _jwtTokenService.GetPrincipalFromExpiredToken(request.RefreshToken);
-
-            if (principal == null)
+            var user = await _unitOfWork.Users.GetByRefreshTokenAsync(request.RefreshToken, cancellationToken);
+            if (user == null || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
             {
-                return Unauthorized(new { message = "Invalid refresh token." });
-            }
-
-            var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
-            {
-                return Unauthorized(new { message = "Invalid token claims." });
-            }
-
-            var user = await _unitOfWork.Users.GetByIdAsync(userId, cancellationToken);
-            if (user == null)
-            {
-                return Unauthorized(new { message = "User not found." });
+                return Unauthorized(new { message = "Invalid or expired refresh token." });
             }
 
             var newAccessToken = _jwtTokenService.GenerateAccessToken(
@@ -211,7 +204,11 @@ public class AuthController : ControllerBase
                 _configuration.GetSection("JwtSettings")["ExpiryDays"], out var days) ? days : 7;
             var expiresAt = DateTime.UtcNow.AddDays(expiryDays);
 
-            _logger.LogInformation("Token refreshed for user {UserId}", userId);
+            user.RefreshToken = newRefreshToken;
+            user.RefreshTokenExpiryTime = expiresAt;
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation("Token refreshed for user {UserId}", user.Id);
 
             return Ok(new TokenResponse(newAccessToken, newRefreshToken, expiresAt));
         }
@@ -311,6 +308,11 @@ public class AuthController : ControllerBase
             var expiryDays = int.TryParse(
                 _configuration.GetSection("JwtSettings")["ExpiryDays"], out var days) ? days : 7;
             var expiresAt = DateTime.UtcNow.AddDays(expiryDays);
+
+            user.RefreshToken = refreshToken;
+            user.RefreshTokenExpiryTime = expiresAt;
+            _unitOfWork.Users.Update(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation("User {Email} authenticated via Google OAuth", email);
 

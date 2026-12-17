@@ -25,7 +25,18 @@ public class UserRepository(AppDbContext dbContext) : EfRepository<UserModel>(db
             .FirstOrDefaultAsync(user => user.Username == username, cancellationToken);
     }
 
+<<<<<<< HEAD
     // Checks if user exists by email or username
+=======
+    public Task<UserModel?> GetByRefreshTokenAsync(
+        string refreshToken,
+        CancellationToken cancellationToken = default)
+    {
+        return DbContext.Users
+            .FirstOrDefaultAsync(user => user.RefreshToken == refreshToken, cancellationToken);
+    }
+
+>>>>>>> 7ef98f2e779ce6cfdc84b1f9fdec8a5388625959
     public Task<bool> ExistsByEmailOrUsernameAsync(
         string email,
         string username,

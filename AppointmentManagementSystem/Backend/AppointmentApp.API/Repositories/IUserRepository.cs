@@ -8,6 +8,7 @@ public interface IUserRepository : IRepository<UserModel>
     // Gets username, email, and checks if exists by either 
     Task<UserModel?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
     Task<UserModel?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default);
+    Task<UserModel?> GetByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default);
     Task<bool> ExistsByEmailOrUsernameAsync(
         string email,
         string username,

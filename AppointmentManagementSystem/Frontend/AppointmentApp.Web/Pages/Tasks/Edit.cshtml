@@ -9,7 +9,8 @@
 <nav class="breadcrumb-trail" aria-label="Breadcrumb"><a asp-page="/Index">Board</a><span>/</span><span>@(Model.IsEditing ? "Edit task" : "New task")</span></nav>
 <div class="form-heading"><p class="eyebrow">@(Model.IsEditing ? "Keep the team in sync" : "Create a new piece of work")</p><h1>@(Model.IsEditing ? "Edit task" : "Create task")</h1><p class="text-muted">Small, clear updates help everyone know what happens next.</p></div>
 
-<form method="post" class="task-form surface-card" novalidate>
+<form method="post" id="taskForm" class="task-form surface-card" novalidate>
+    <div id="taskFormError" class="validation-summary" role="alert" hidden></div>
     <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
     <input asp-for="Input.Id" type="hidden" />
     <div class="form-grid">

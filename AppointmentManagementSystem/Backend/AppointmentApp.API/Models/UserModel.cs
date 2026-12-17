@@ -32,7 +32,13 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public DateTime CreatedAt { get; set; }
 
+<<<<<<< HEAD
         // Gets and sets all ICollection models for createdappointments, assignedappointments, and notification (all things regarding users)
+=======
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiryTime { get; set; }
+
+>>>>>>> 7ef98f2e779ce6cfdc84b1f9fdec8a5388625959
         public ICollection<AppointmentModel> CreatedAppointments { get; set; } = [];
         public ICollection<AppointmentModel> AssignedAppointments { get; set; } = [];
         public ICollection<NotificationModel> Notifications { get; set; } = [];

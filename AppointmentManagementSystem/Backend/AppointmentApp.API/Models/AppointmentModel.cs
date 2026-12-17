@@ -13,8 +13,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         public required string Title { get; set; }
 
         // Description of the appointment
-        [Required]
-        [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
+        [StringLength(500, ErrorMessage = "Description cannot be longer than 500 characters.")]
         public string? Description { get; set; }
 
         // Workflow status used by the task board and task forms.
@@ -26,13 +25,13 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public int CreatedById { get; set; }
 
-        public UserModel CreatedBy { get; set; } = null!;
+        public UserModel? CreatedBy { get; set; }
 
         // Foreign key to UserModel (AssignedToId)
         [Required]
         public int AssignedToId { get; set; }
 
-        public UserModel AssignedTo { get; set; } = null!;
+        public UserModel? AssignedTo { get; set; }
 
         // Created at timestamp
         [Required]
