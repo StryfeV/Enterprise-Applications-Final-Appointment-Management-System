@@ -2,15 +2,18 @@ using AppointmentManagementSystem.Backend.AppointmentApp.API.Contracts;
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Models;
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Repositories;
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/tasks")]
 public class TaskController(
     IUnitOfWork unitOfWork,
-    IRealTimeNotificationService realTimeNotificationService) : ControllerBase
+    IRealTimeNotificationService realTimeNotificationService,
+    IAppointmentCacheService cacheService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<AppointmentModel>), StatusCodes.Status200OK)]
@@ -28,8 +31,23 @@ public class TaskController(
         int id,
         CancellationToken cancellationToken)
     {
+        if (cacheService.TryGet<AppointmentModel>(id, out var cachedTask) && cachedTask is not null)
+        {
+            Response.Headers["X-Cache"] = "HIT";
+            return Ok(cachedTask);
+        }
+
+        await Task.Delay(2000, cancellationToken);
+
         var task = await unitOfWork.Tasks.GetByIdAsync(id, cancellationToken);
-        return task is null ? NotFound() : Ok(task);
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        cacheService.Set(id, task);
+        Response.Headers["X-Cache"] = "MISS";
+        return Ok(task);
     }
 
     [HttpPost]
@@ -100,6 +118,7 @@ public class TaskController(
         existingTask.UpdatedAt = DateTime.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        cacheService.Remove(id);
         await realTimeNotificationService.BroadcastTaskUpdatedAsync(existingTask, cancellationToken);
         return NoContent();
     }
@@ -117,6 +136,7 @@ public class TaskController(
 
         unitOfWork.Tasks.Delete(task);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        cacheService.Remove(id);
         await realTimeNotificationService.BroadcastTaskDeletedAsync(id, cancellationToken);
         return NoContent();
     }

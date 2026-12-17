@@ -1,10 +1,12 @@
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Models;
 using AppointmentManagementSystem.Backend.AppointmentApp.API.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/users")]
 public class UserController(IUnitOfWork unitOfWork) : ControllerBase
 {

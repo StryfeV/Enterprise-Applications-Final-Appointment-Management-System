@@ -45,9 +45,16 @@ public class GoogleOAuthService : IGoogleOAuthService
             var root = document.RootElement;
 
             var email = root.GetProperty("email").GetString() ?? throw new InvalidOperationException("Email not found in Google token");
-            var name = root.GetProperty("name").GetString() ?? "Google User";
-            var verifiedEmailStr = root.GetProperty("email_verified").GetString();
-            var emailVerified = bool.TryParse(verifiedEmailStr, out var verified) && verified;
+            var name = root.TryGetProperty("name", out var nameEl) && nameEl.ValueKind == System.Text.Json.JsonValueKind.String
+                ? nameEl.GetString() ?? "Google User"
+                : "Google User";
+            var emailVerified = false;
+            if (root.TryGetProperty("email_verified", out var verifiedEl))
+            {
+                emailVerified = verifiedEl.ValueKind == System.Text.Json.JsonValueKind.True ||
+                    (verifiedEl.ValueKind == System.Text.Json.JsonValueKind.String &&
+                     bool.TryParse(verifiedEl.GetString(), out var parsed) && parsed);
+            }
 
             if (!emailVerified)
             {

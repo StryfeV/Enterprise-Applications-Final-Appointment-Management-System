@@ -31,6 +31,9 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public DateTime CreatedAt { get; set; }
 
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiryTime { get; set; }
+
         public ICollection<AppointmentModel> CreatedAppointments { get; set; } = [];
         public ICollection<AppointmentModel> AssignedAppointments { get; set; } = [];
         public ICollection<NotificationModel> Notifications { get; set; } = [];
