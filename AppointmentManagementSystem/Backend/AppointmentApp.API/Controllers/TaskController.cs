@@ -6,12 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
 
+// Task controller
 [ApiController]
 [Route("api/tasks")]
 public class TaskController(
     IUnitOfWork unitOfWork,
     IRealTimeNotificationService realTimeNotificationService) : ControllerBase
 {
+    // Get task (Returns paged result)
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<AppointmentModel>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<AppointmentModel>>> GetTasks(
@@ -21,6 +23,7 @@ public class TaskController(
         return Ok(await unitOfWork.Tasks.GetPagedAsync(parameters, cancellationToken));
     }
 
+    // Get task by id
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(AppointmentModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -32,6 +35,7 @@ public class TaskController(
         return task is null ? NotFound() : Ok(task);
     }
 
+    // Update task by id
     [HttpPost]
     [ProducesResponseType(typeof(AppointmentModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -59,6 +63,7 @@ public class TaskController(
         return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
     }
 
+    // Update task by id
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -104,6 +109,7 @@ public class TaskController(
         return NoContent();
     }
 
+    // Delete task by id
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

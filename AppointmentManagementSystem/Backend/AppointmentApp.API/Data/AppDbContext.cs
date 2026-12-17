@@ -5,10 +5,12 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    // Initalizing dbset for appointments, users, and notifications
     public DbSet<AppointmentModel> Appointments => Set<AppointmentModel>();
     public DbSet<UserModel> Users => Set<UserModel>();
     public DbSet<NotificationModel> Notifications => Set<NotificationModel>();
 
+    // Creates model for each entity
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserModel>()

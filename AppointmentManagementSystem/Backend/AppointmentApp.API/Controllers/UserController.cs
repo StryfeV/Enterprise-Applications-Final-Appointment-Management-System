@@ -4,16 +4,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
 
+// Backend user controller
 [ApiController]
 [Route("api/users")]
 public class UserController(IUnitOfWork unitOfWork) : ControllerBase
 {
+    // Get users
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<UserModel>>> GetUsers(CancellationToken cancellationToken)
     {
         return Ok(await unitOfWork.Users.GetAllAsync(cancellationToken));
     }
 
+    // Get users by id
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserModel>> GetUser(int id, CancellationToken cancellationToken)
     {
@@ -21,6 +24,7 @@ public class UserController(IUnitOfWork unitOfWork) : ControllerBase
         return user is null ? NotFound() : Ok(user);
     }
 
+    // Create users
     [HttpPost]
     public async Task<ActionResult<UserModel>> CreateUser(
         UserModel user,
@@ -39,6 +43,7 @@ public class UserController(IUnitOfWork unitOfWork) : ControllerBase
         return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
     }
 
+    // Update user by id
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateUser(
         int id,
@@ -56,12 +61,14 @@ public class UserController(IUnitOfWork unitOfWork) : ControllerBase
             return NotFound();
         }
 
+        // Throws error if username or email overlap with existing data
         if (await unitOfWork.Users.ExistsByEmailOrUsernameAsync(
             user.Email, user.Username, id, cancellationToken))
         {
             return Conflict("Email and username must be unique.");
         }
 
+        // User model
         existingUser.Name = user.Name;
         existingUser.Email = user.Email;
         existingUser.Username = user.Username;
@@ -72,6 +79,7 @@ public class UserController(IUnitOfWork unitOfWork) : ControllerBase
         return NoContent();
     }
 
+    // Delete user by id
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
     {

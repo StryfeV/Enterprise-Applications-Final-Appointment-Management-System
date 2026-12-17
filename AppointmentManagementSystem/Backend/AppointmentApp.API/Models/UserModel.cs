@@ -2,21 +2,22 @@
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
 {
+    // User model
     public class UserModel
     {
         public int Id { get; set; }
 
         [Required]
-        [StringLength(50, ErrorMessage = "Title cannot be longer than 50 characters.")]
+        [StringLength(50, ErrorMessage = "Name cannot be longer than 50 characters.")]
         public required string Name { get; set; }
 
         // Has to be unique 
         [Required]
-        [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
+        [StringLength(50, ErrorMessage = "Email cannot be longer than 50 characters.")]
         public required string Email { get; set; }
 
         [Required]
-        [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
+        [StringLength(50, ErrorMessage = "User cannot be longer than 50 characters.")]
         public required string Username { get; set; }
 
         // Password hash
@@ -31,6 +32,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         [Required]
         public DateTime CreatedAt { get; set; }
 
+        // Gets and sets all ICollection models for createdappointments, assignedappointments, and notification (all things regarding users)
         public ICollection<AppointmentModel> CreatedAppointments { get; set; } = [];
         public ICollection<AppointmentModel> AssignedAppointments { get; set; } = [];
         public ICollection<NotificationModel> Notifications { get; set; } = [];

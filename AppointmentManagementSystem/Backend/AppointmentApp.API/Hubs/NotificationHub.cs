@@ -3,11 +3,15 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Hubs;
 
+// Notification hub
+// This page records the SignalR connection and the associated user id
 public class NotificationHub : Hub
 {
+    // Detects connected users
     private static readonly ConcurrentDictionary<string, string> ConnectionUsers = new();
     private static readonly ConcurrentDictionary<string, ConcurrentDictionary<string, byte>> UserConnections = new();
 
+    // Each user is placed into a SignalR group
     public override async Task OnConnectedAsync()
     {
         var userId = Context.GetHttpContext()?.Request.Query["userId"].ToString();

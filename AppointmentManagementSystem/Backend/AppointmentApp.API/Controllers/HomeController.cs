@@ -4,6 +4,7 @@ using System.Diagnostics;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
 {
+    // Default home controller, pulls views and contains response cache
     public class HomeController : Controller
     {
         public IActionResult Index()
@@ -16,6 +17,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
             return View();
         }
 
+        // Implements response cache
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

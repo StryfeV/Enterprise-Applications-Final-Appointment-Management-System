@@ -2,6 +2,7 @@
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
 {
+    // Notification model 
     public class NotificationModel
     {
         public int Id { get; set; }

@@ -2,8 +2,10 @@ using AppointmentManagementSystem.Backend.AppointmentApp.API.Models;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Repositories;
 
+// Unit of work interface
 public interface IUnitOfWork
 {
+    // 
     IRepository<NotificationModel> Notifications { get; }
     ITaskRepository Tasks { get; }
     IUserRepository Users { get; }

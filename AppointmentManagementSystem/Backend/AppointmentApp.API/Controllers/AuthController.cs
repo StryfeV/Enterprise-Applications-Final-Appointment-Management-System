@@ -8,10 +8,12 @@ using System.Security.Claims;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers;
 
+// Backend auth controller, inherits from controller base
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
+    // Grabs all interfaces related to the auth system
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtTokenService _jwtTokenService;
     private readonly ILogger<AuthController> _logger;

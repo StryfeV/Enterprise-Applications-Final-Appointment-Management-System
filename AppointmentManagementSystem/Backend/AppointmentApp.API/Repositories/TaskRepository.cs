@@ -5,18 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Repositories;
 
+// Task repository that inherits from ef repository and dbcontext
 public class TaskRepository(AppDbContext dbContext) : EfRepository<AppointmentModel>(dbContext), ITaskRepository
 {
+    // Get paged result for appointment model
     public async Task<PagedResult<AppointmentModel>> GetPagedAsync(
         TaskQueryParameters parameters,
         CancellationToken cancellationToken = default)
     {
+        // Queries dbcontext appointments
         var query = DbContext.Appointments
             .AsNoTracking()
             .Include(task => task.CreatedBy)
             .Include(task => task.AssignedTo)
             .AsQueryable();
 
+        // Giant if statement checking appointment details
         if (parameters.Status.HasValue)
         {
             query = query.Where(task => task.AppointmentStatus == parameters.Status.Value);

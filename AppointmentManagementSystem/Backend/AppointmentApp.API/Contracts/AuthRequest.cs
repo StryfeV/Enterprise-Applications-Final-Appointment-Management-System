@@ -1,5 +1,7 @@
 namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Contracts;
 
+// Sealed record auth requests.
+// The records are sealed to prevent other classes from inheriting it
 public sealed record RegisterRequest(
     string Name,
     string Email,
