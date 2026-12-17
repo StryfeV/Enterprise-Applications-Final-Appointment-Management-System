@@ -30,7 +30,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Controllers
 
             return appointment is null ? NotFound() : Ok(appointment);
         }
-
+        
         // Creates appointment
         [HttpPost]
         public async Task<ActionResult<AppointmentModel>> CreateAppointment(AppointmentModel appointment)

@@ -21,7 +21,7 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
 
         // Password hash
         [Required]
-        public int PasswordHash { get; set; }
+        public required string PasswordHash { get; set; }
 
         // Roles: Admin & User
         [Required]
