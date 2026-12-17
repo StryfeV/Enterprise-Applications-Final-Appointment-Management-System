@@ -1,0 +1,27 @@
+@page
+@model AppointmentManagementSystem.Frontend.AppointmentApp.Web.Pages.Tasks.EditModel
+@{
+    ViewData["Title"] = Model.IsEditing ? "Edit task" : "Create task";
+    var statuses = Enum.GetValues<AppointmentModel.Status>();
+}
+
+@* Edit tasks/appointment page *@
+<nav class="breadcrumb-trail" aria-label="Breadcrumb"><a asp-page="/Index">Board</a><span>/</span><span>@(Model.IsEditing ? "Edit task" : "New task")</span></nav>
+<div class="form-heading"><p class="eyebrow">@(Model.IsEditing ? "Keep the team in sync" : "Create a new piece of work")</p><h1>@(Model.IsEditing ? "Edit task" : "Create task")</h1><p class="text-muted">Small, clear updates help everyone know what happens next.</p></div>
+
+<form method="post" class="task-form surface-card" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <input asp-for="Input.Id" type="hidden" />
+    <div class="form-grid">
+        @* Edit tasks form *@
+        <div class="form-field form-field-wide"><label asp-for="Input.Title">Title <span class="required-mark">*</span></label><input asp-for="Input.Title" class="form-control" placeholder="e.g. Prepare the sprint review" autofocus /><span asp-validation-for="Input.Title" class="field-error"></span></div>
+        <div class="form-field form-field-wide"><label asp-for="Input.Description">Description</label><textarea asp-for="Input.Description" class="form-control" rows="6" placeholder="What does good look like for this task?"></textarea><span asp-validation-for="Input.Description" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Input.Status">Status</label><select asp-for="Input.Status" class="form-select"><option value="">Choose a status</option>@foreach (var status in statuses) { <option value="@status">@status</option> }</select><span asp-validation-for="Input.Status" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Input.AssignedToId">Assign to <span class="required-mark">*</span></label><select asp-for="Input.AssignedToId" class="form-select"><option value="">Choose a teammate</option>@foreach (var user in Model.Users) { <option value="@user.Id">@user.Name · @user.Role</option> }</select><span asp-validation-for="Input.AssignedToId" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Input.CreatedById">Reporter <span class="required-mark">*</span></label><select asp-for="Input.CreatedById" class="form-select"><option value="">Choose a reporter</option>@foreach (var user in Model.Users) { <option value="@user.Id">@user.Name</option> }</select><span asp-validation-for="Input.CreatedById" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Input.StartDateTime">Start</label><input asp-for="Input.StartDateTime" class="form-control" /><span asp-validation-for="Input.StartDateTime" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Input.EndDateTime">Due</label><input asp-for="Input.EndDateTime" class="form-control" /><span asp-validation-for="Input.EndDateTime" class="field-error"></span></div>
+    </div>
+    <div class="form-actions"><a class="btn btn-light" asp-page="@(Model.IsEditing ? "/Tasks/Details" : "/Index")" asp-route-id="@Model.Input.Id">Cancel</a><button type="submit" class="btn btn-primary">@(Model.IsEditing ? "Save changes" : "Create task")</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

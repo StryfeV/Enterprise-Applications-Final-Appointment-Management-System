@@ -36,7 +36,7 @@ public class TaskRepository(AppDbContext dbContext) : EfRepository<AppointmentMo
         {
             var search = parameters.Search.Trim();
             query = query.Where(task =>
-                task.Title.Contains(search) || task.Description.Contains(search));
+                task.Title.Contains(search) || (task.Description ?? string.Empty).Contains(search));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

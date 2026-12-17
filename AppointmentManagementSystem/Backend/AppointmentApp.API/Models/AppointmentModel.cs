@@ -15,10 +15,10 @@ namespace AppointmentManagementSystem.Backend.AppointmentApp.API.Models
         // Description of the appointment
         [Required]
         [StringLength(50, ErrorMessage = "Description cannot be longer than 50 characters.")]
-        public required string Description { get; set; }
+        public string? Description { get; set; }
 
-        // Enum status of the appointment (Scheduled, Completed, Cancelled)
-        public enum Status { Scheduled, Completed, Cancelled }
+        // Workflow status used by the task board and task forms.
+        public enum Status { Scheduled, InProgress, Review, Completed, Archived }
 
         public Status AppointmentStatus { get; set; }
 

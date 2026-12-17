@@ -6,12 +6,26 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 using System.Text;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "Frontend/AppointmentApp.Web/wwwroot"
+});
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddRazorOptions(options =>
+{
+    options.ViewLocationFormats.Add("/Frontend/AppointmentApp.Web/Views/{1}/{0}.cshtml");
+    options.ViewLocationFormats.Add("/Frontend/AppointmentApp.Web/Views/Shared/{0}.cshtml");
+    });
+builder.Services.AddRazorPages(options =>
+{
+    options.RootDirectory = "/Frontend/AppointmentApp.Web/Pages";
+});
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseInMemoryDatabase("AppointmentManagementSystem"));
 builder.Services.AddEndpointsApiExplorer();
@@ -30,7 +44,9 @@ var secretKey = jwtSettings["SecretKey"];
 
 if (string.IsNullOrEmpty(secretKey))
 {
-    throw new InvalidOperationException("JWT SecretKey is not configured in appsettings");
+    secretKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+    builder.Logging.AddConsole();
+    Console.WriteLine("WARNING: JWT SecretKey is not configured. Using an ephemeral key; configure JwtSettings:SecretKey for persistent deployments.");
 }
 
 var key = Encoding.ASCII.GetBytes(secretKey);
@@ -107,6 +123,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapRazorPages();
 app.MapHub<NotificationHub>("/hubs/notifications");
 app.MapStaticAssets();
 

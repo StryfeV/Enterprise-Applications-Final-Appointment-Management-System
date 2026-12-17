@@ -1,0 +1,26 @@
+@page
+@model AppointmentManagementSystem.Frontend.AppointmentApp.Web.Pages.Admin.TasksModel
+@{
+    ViewData["Title"] = "All tasks";
+    var statuses = Enum.GetValues<AppointmentModel.Status>();
+}
+
+@* Admin tasks cshtml page, not much else to say *@
+<div class="page-heading"><div><p class="eyebrow">Admin workspace</p><h1>All tasks</h1><p class="text-muted mb-0">A complete view of active and archived work.</p></div><a class="btn btn-primary" asp-page="/Tasks/Edit">+ Create task</a></div>
+<form method="get" class="filter-bar surface-card" aria-label="Filter tasks">
+    <label class="search-box filter-search" for="Search"><span aria-hidden="true">⌕</span><input id="Search" name="Search" value="@Model.Search" type="search" placeholder="Search title or description" /></label>
+    <label class="filter-control"><span>Status</span><select name="Status"><option value="">All statuses</option>@foreach (var status in statuses) { <option value="@status" selected="@(Model.Status == status ? "selected" : null)">@status</option> }</select></label>
+    <label class="filter-control"><span>Assignee</span><select name="AssignedTo"><option value="">Everyone</option>@foreach (var user in Model.Users) { <option value="@user.Id" selected="@(Model.AssignedTo == user.Id ? "selected" : null)">@user.Name</option> }</select></label>
+    <label class="filter-control"><span>Sort by</span><select name="Sort"><option value="updated" selected="@(Model.Sort == "updated" ? "selected" : null)">Recently updated</option><option value="title" selected="@(Model.Sort == "title" ? "selected" : null)">Title</option><option value="start" selected="@(Model.Sort == "start" ? "selected" : null)">Start date</option><option value="status" selected="@(Model.Sort == "status" ? "selected" : null)">Status</option></select></label>
+    <button class="btn btn-primary" type="submit">Apply</button><a class="btn btn-light" asp-page="/Admin/Tasks">Clear</a>
+</form>
+<div class="admin-summary"><strong>@Model.TotalCount</strong> tasks found <span>· Archived tasks are included</span></div>
+<div class="task-table-wrap surface-card"><table class="task-table"><caption class="visually-hidden">All tasks</caption><thead><tr><th>Task</th><th>Status</th><th>Assignee</th><th>Reporter</th><th>Updated</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+@foreach (var task in Model.Tasks)
+{
+    var assignee = Model.Users.FirstOrDefault(user => user.Id == task.AssignedToId);
+    var reporter = Model.Users.FirstOrDefault(user => user.Id == task.CreatedById);
+    <tr class="@(task.AppointmentStatus == AppointmentModel.Status.Archived ? "archived-row" : string.Empty)"><td><a class="table-task-title" asp-page="/Tasks/Details" asp-route-id="@task.Id">@task.Title</a><span class="table-task-description">@(string.IsNullOrWhiteSpace(task.Description) ? "No description" : task.Description)</span></td><td><span class="status-pill status-@task.AppointmentStatus.ToString().ToLowerInvariant()">@task.AppointmentStatus</span></td><td>@(assignee?.Name ?? "Unassigned")</td><td>@(reporter?.Name ?? "Unknown")</td><td>@task.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy")</td><td><a class="table-action" asp-page="/Tasks/Edit" asp-route-id="@task.Id">Edit</a></td></tr>
+}
+@if (Model.Tasks.Count == 0) { <tr><td colspan="6"><div class="empty-table">No tasks match those filters.</div></td></tr> }
+</tbody></table></div>

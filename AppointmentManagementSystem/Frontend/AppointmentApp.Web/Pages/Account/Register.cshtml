@@ -1,0 +1,22 @@
+@page
+@model AppointmentManagementSystem.Frontend.AppointmentApp.Web.Pages.Account.RegisterModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create account";
+}
+<div class="auth-card">
+    <a class="brand auth-brand" asp-page="/Index"><span class="brand-mark">T</span><span>Taskflow</span></a>
+    <div class="auth-intro"><p class="eyebrow">Start with your team</p><h1>Create your account</h1><p>A clear workspace for appointments, tasks, and the people behind them.</p></div>
+    <div id="authError" class="validation-summary" role="alert" hidden></div>
+    <form id="registerForm" class="auth-form">
+        <label for="name">Full name</label><input id="name" name="name" class="form-control" autocomplete="name" required />
+        <label for="email">Email</label><input id="email" name="email" class="form-control" type="email" autocomplete="email" required />
+        <label for="username">Username</label><input id="username" name="username" class="form-control" autocomplete="username" required />
+        <label for="password">Password</label><input id="password" name="password" class="form-control" type="password" autocomplete="new-password" minlength="8" required />
+        <button class="btn btn-primary btn-lg w-100" type="submit">Create account</button>
+    </form>
+    <div class="auth-divider"><span>or continue with</span></div>
+    <button class="btn google-button w-100" type="button" data-google-login><span class="google-icon">G</span> Continue with Google</button>
+    <p class="auth-switch">Already have an account? <a asp-page="/Account/Login">Sign in</a></p>
+</div>
+@section Scripts { <script>window.taskflowAuth = { mode: 'register' };</script> }

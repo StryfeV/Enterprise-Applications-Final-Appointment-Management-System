@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0052cc" />
+    <title>@ViewData["Title"] · Taskflow</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg app-nav" aria-label="Primary navigation">
+            <div class="container-fluid app-container">
+                <a class="brand" asp-page="/Index" aria-label="Taskflow home">
+                    <span class="brand-mark">T</span><span>Taskflow</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavigation" aria-controls="appNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="appNavigation">
+                    <div class="navbar-nav me-auto gap-lg-2">
+                        <a class="nav-link" asp-page="/Index">Board</a>
+                        <a class="nav-link" asp-page="/Admin/Tasks">All tasks</a>
+                    </div>
+                    <div class="nav-actions">
+                        <span class="connection-dot" id="connectionStatus" title="Live updates are connecting" aria-label="Live updates status"></span>
+                        <a class="btn btn-primary btn-sm" asp-page="/Tasks/Edit">New task</a>
+                        <a class="nav-link" asp-page="/Account/Login">Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="app-container page-shell" role="main">
+        @RenderBody()
+    </main>
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <footer class="app-footer">
+        <div class="app-container">Taskflow · Appointment Management System</div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/%40microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (TempData["Toast"] is string toast)
+    {
+        <script>window.taskflowToast = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(toast));</script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,46 @@
+@page
+@model AppointmentManagementSystem.Frontend.AppointmentApp.Web.Pages.Tasks.DetailsModel
+@{
+    ViewData["Title"] = Model.TaskItem?.Title ?? "Task details";
+    var task = Model.TaskItem!;
+    string Initials(UserModel? user) => user is null ? "?" : string.Concat(user.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+}
+
+@* Appointment detail page *@
+<nav class="breadcrumb-trail" aria-label="Breadcrumb"><a asp-page="/Index">Board</a><span>/</span><span>@task.Title</span></nav>
+
+@if (task.AppointmentStatus == AppointmentModel.Status.Archived)
+{
+    <div class="archive-banner" role="status"><span class="banner-icon" aria-hidden="true">!</span><div><strong>This task is archived.</strong><p>It is kept for reference and is no longer part of the active workflow.</p></div></div>
+}
+
+@* Detail heading/title containing appointment model *@
+<div class="detail-heading">
+    <div><span class="status-pill status-@task.AppointmentStatus.ToString().ToLowerInvariant()">@task.AppointmentStatus</span><h1>@task.Title</h1><p class="text-muted">Task #@task.Id · last updated @task.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy 'at' h:mm tt")</p></div>
+    <div class="heading-actions">
+        @if (Model.LoadedFromCache) { <span class="cache-badge"><span class="cache-dot"></span> Cached copy</span> }
+        @if (Model.CanEdit) { <a class="btn btn-primary" asp-page="/Tasks/Edit" asp-route-id="@task.Id">Edit task</a> }
+    </div>
+</div>
+
+@* Detail grid containing all information about selected appointment *@
+<div class="details-grid">
+    <article class="detail-main surface-card">
+        <section><div class="section-kicker">Description</div><p class="task-description">@(string.IsNullOrWhiteSpace(task.Description) ? "No description has been added yet." : task.Description)</p></section>
+        <section class="activity-section"><div class="section-heading"><h2>Activity</h2><span class="muted-count">@((task.UpdatedAt - task.CreatedAt).TotalSeconds > 1 ? "Updated recently" : "Just created")</span></div><div class="timeline">
+            <div class="timeline-item"><span class="timeline-avatar avatar">@Initials(Model.Reporter)</span><div><strong>@(Model.Reporter?.Name ?? "A team member") created this task</strong><time>@task.CreatedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</time></div></div>
+            @if ((task.UpdatedAt - task.CreatedAt).TotalSeconds > 1) { <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Task details were updated</strong><time>@task.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</time></div></div> }
+        </div></section>
+    </article>
+    <aside class="detail-sidebar surface-card" aria-label="Task information">
+        <div class="section-kicker">Task information</div>
+        <dl class="metadata-list">
+            <div><dt>Status</dt><dd><span class="status-pill status-@task.AppointmentStatus.ToString().ToLowerInvariant()">@task.AppointmentStatus</span></dd></div>
+            <div><dt>Assignee</dt><dd><span class="person-line"><span class="avatar">@Initials(Model.Assignee)</span>@(Model.Assignee?.Name ?? "Unassigned")</span></dd></div>
+            <div><dt>Reporter</dt><dd>@(Model.Reporter?.Name ?? "Unknown")</dd></div>
+            <div><dt>Start</dt><dd>@task.StartDateTime.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</dd></div>
+            <div><dt>Due</dt><dd>@task.EndDateTime.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</dd></div>
+            <div><dt>Created</dt><dd>@task.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</dd></div>
+        </dl>
+    </aside>
+</div>

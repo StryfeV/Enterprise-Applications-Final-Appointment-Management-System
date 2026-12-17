@@ -1,0 +1,73 @@
+@page
+@model AppointmentManagementSystem.Frontend.AppointmentApp.Web.Pages.IndexModel
+@{
+    @* Index/home page *@
+    ViewData["Title"] = "Board";
+    var scheduled = Model.Tasks.Where(task => task.AppointmentStatus == AppointmentModel.Status.Scheduled).ToList();
+    var active = Model.Tasks.Where(task => task.AppointmentStatus is AppointmentModel.Status.InProgress or AppointmentModel.Status.Review).ToList();
+    var completed = Model.Tasks.Where(task => task.AppointmentStatus == AppointmentModel.Status.Completed).ToList();
+    var archived = Model.Tasks.Where(task => task.AppointmentStatus == AppointmentModel.Status.Archived).ToList();
+    var activeCount = active.Count;
+    var greeting = DateTime.Now.Hour < 12 ? "Good morning" : DateTime.Now.Hour < 18 ? "Good afternoon" : "Good evening";
+    string Initials(UserModel? user) => user is null ? "?" : string.Concat(user.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+}
+
+@* Page board with introduction *@
+<div class="page-heading board-heading">
+    <div>
+        <p class="eyebrow">Your workspace</p>
+        <h1>@greeting, let’s get going.</h1>
+        <p class="text-muted mb-0">Here’s what’s happening today.</p>
+    </div>
+    <div class="heading-actions">
+        <span class="cache-badge" id="cacheBadge" hidden><span class="cache-dot"></span> Showing cached data</span>
+        <a class="btn btn-primary" asp-page="/Tasks/Edit"><span aria-hidden="true">+</span> Create task</a>
+    </div>
+</div>
+
+<section class="today-note" aria-label="Today's details'">
+    <div class="today-note-icon" aria-hidden="true">✦</div>
+    <div><strong>These are your tasks:.</strong><span>@activeCount @(activeCount == 1 ? "task is" : "tasks are") in the workflow, with @scheduled.Count waiting.</span></div>
+    <div class="today stats"><span><strong>@completed.Count</strong> completed</span><span><strong>@archived.Count</strong> archived</span></div>
+</section>
+
+<section class="board-toolbar" aria-label="Board tools">
+    <div class="board-summary"><strong>@Model.Tasks.Count</strong> tasks in this workspace</div>
+    <div class="board-tools">
+        <label class="search-box" for="boardSearch"><span aria-hidden="true">⌕</span><input id="boardSearch" type="search" placeholder="Search tasks" autocomplete="off" /></label>
+        <button class="btn btn-outline-secondary" type="button" id="refreshBoard"><span aria-hidden="true">↻</span> Refresh</button>
+    </div>
+</section>
+
+@* Kanban board in a column, contains pre-loaded seed data for appointments *@
+<div class="kanban-board" id="kanbanBoard" data-cache-key="taskflow-board">
+    @foreach (var column in new[] { ("scheduled", "Scheduled", scheduled, "column-scheduled"), ("active", "In progress", active, "column-active"), ("completed", "Completed", completed, "column-completed"), ("archived", "Archived", archived, "column-archived") })
+    {
+        <section class="kanban-column @column.Item4" data-column="@column.Item1" aria-labelledby="@column.Item1-heading">
+            <div class="column-heading">
+                <div><h2 id="@column.Item1-heading">@column.Item2</h2><span class="column-count">@column.Item3.Count</span></div>
+                @if (column.Item1 == "scheduled") { <a class="column-add" asp-page="/Tasks/Edit" aria-label="Create scheduled task">+</a> }
+            </div>
+            <div class="task-stack">
+                @foreach (var task in column.Item3)
+                {
+                    var assignee = Model.Users.FirstOrDefault(user => user.Id == task.AssignedToId);
+                    <a class="task-card @(task.AppointmentStatus == AppointmentModel.Status.Archived ? "is-archived" : string.Empty)" href="/Tasks/Details?id=@task.Id" data-task-card data-search="@($"{task.Title} {task.Description}")">
+                        <div class="task-card-top"><span class="status-pill status-@task.AppointmentStatus.ToString().ToLowerInvariant()">@task.AppointmentStatus</span><span class="task-menu" aria-hidden="true">•••</span></div>
+                        <h3>@task.Title</h3>
+                        <p>@(string.IsNullOrWhiteSpace(task.Description) ? "No description yet." : task.Description)</p>
+                        <div class="task-card-footer"><span class="avatar" title="@(assignee?.Name ?? "Unassigned")">@Initials(assignee)</span><span class="task-date">@task.StartDateTime.ToString("MMM d")</span></div>
+                    </a>
+                }
+                @if (column.Item3.Count == 0)
+                {
+                    <div class="empty-column"><span aria-hidden="true">✦</span><p>Nothing here yet.<br /><small>Enjoy the breathing room.</small></p></div>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script>window.taskflowBoard = { tasks: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Tasks.Select(task => new { task.Id, task.Title, task.Description, status = task.AppointmentStatus.ToString() }))) };</script>
+}
