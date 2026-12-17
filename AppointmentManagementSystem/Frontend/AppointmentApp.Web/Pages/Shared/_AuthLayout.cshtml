@@ -1,10 +1,17 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] · Taskflow</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /><link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body class="auth-page"><main class="auth-shell">@RenderBody()</main><div id="toastRegion" class="toast-region" aria-live="polite"></div><script src="~/js/site.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required: false)</body>
+<body class="auth-page" data-google-client-id="@Configuration["Authentication:Google:ClientId"]">
+    <main class="auth-shell">@RenderBody()</main>
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/%40microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 </html>

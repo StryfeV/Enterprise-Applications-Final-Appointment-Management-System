@@ -32,7 +32,7 @@
 </section>
 
 <section class="board-toolbar" aria-label="Board tools">
-    <div class="board-summary"><strong>@Model.Tasks.Count</strong> tasks in this workspace</div>
+    <div class="board-summary"><strong id="boardTotalCount">@Model.Tasks.Count</strong> tasks in this workspace <span id="boardLoading" class="text-muted small ms-2" hidden>Loading…</span></div>
     <div class="board-tools">
         <label class="search-box" for="boardSearch"><span aria-hidden="true">⌕</span><input id="boardSearch" type="search" placeholder="Search tasks" autocomplete="off" /></label>
         <button class="btn btn-outline-secondary" type="button" id="refreshBoard"><span aria-hidden="true">↻</span> Refresh</button>
